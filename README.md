@@ -1,2 +1,2 @@
-# researsher-3.0
-Tracking system that keeps you aligned with the skills you gain as a researsher 
+# Researsher 3.0
+Web app wrapped with Capacitor. Push to GitHub, open the Actions tab, run "Build APK", download the artifact "chercheur-365-apk" (app-debug.apk) and install it on Android.

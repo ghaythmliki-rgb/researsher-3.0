@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Researsher 3.0</title>
+<meta name="claude:search" content="Researsher 3.0 : application monochrome pour chercheur-designer avec écran d’accueil animé, navigation en bas, projets, bibliothèque de références, carte de connaissances, notes, programme de 365 jours, outils des pionniers du design et rosace de compétences.">
+<style>
+:root{--bg:#f4f2ed;--fg:#1c1c20;--mut:#62626c;--card:#fff;--line:#dedad0;--acc:var(--fg);--ok:#ff4d00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--fg:#ececf1;--mut:#a2a2ae;--card:#1b1d23;--line:#2d2f38;--acc:#3bc9db;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111317;--fg:#ececf1;--mut:#a2a2ae;--card:#1b1d23;--line:#2d2f38;--acc:#3bc9db;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:860px;margin:auto;padding:20px 16px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font:800 clamp(26px,5vw,38px)/1.1 Georgia,serif;margin:0 0 4px}
+h2{font:700 18px Georgia,serif;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px}
+.hero{background:linear-gradient(135deg,var(--fg),#364fc7);color:#fff;border:0}
+.hero .mut{color:rgba(255,255,255,.88)}
+.hero h2{margin:6px 0;font-size:22px}
+.hero .tag{background:rgba(255,255,255,.22);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--acc)}
+.prog{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:5px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .6s}
+label.ck{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-weight:600;transition:.2s}
+label.ck.on{border-color:var(--ok);background:rgba(47,158,68,.12)}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--ok);flex:none}
+input[type=range]{width:100%;accent-color:var(--acc)}
+textarea,input[type=number],input[type=date]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px;font:16px/1.5 system-ui}
+textarea{min-height:110px;resize:vertical}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 16px;border-radius:99px;font:600 14px system-ui;cursor:pointer;transition:.2s}
+.btn.p,.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:hover{transform:translateY(-2px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tag{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal b{font-size:11px;text-align:center;color:var(--mut)}
+.cal button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font:600 14px system-ui;cursor:pointer;transition:.2s;padding:0}
+.cal button:hover{transform:scale(1.08)}
+.cal .out{opacity:.35}.cal .done{background:var(--ok);color:#fff;border-color:var(--ok)}.cal .part{background:rgba(47,158,68,.25)}.cal .now{outline:2px solid var(--acc)}.cal .sel{box-shadow:0 0 0 3px var(--acc)}
+details{margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0;display:flex;justify-content:space-between;gap:8px}
+details li{font-size:14px;margin:5px 0}
+svg text{fill:var(--fg);font:600 11px system-ui}
+.rad{max-width:380px;margin:auto;display:block}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+#nav button{flex:1;border:0;background:none;color:var(--mut);font:600 11px system-ui;padding:6px 2px;border-radius:12px;cursor:pointer}
+#nav button b{display:block;font-size:20px}
+#nav button.on{color:var(--acc);background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:99px;font:600 14px system-ui;cursor:pointer}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}ol.st{margin:6px 0 8px;padding-left:20px;font-size:14px;color:var(--mut)}label.ck2{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;cursor:pointer}label.ck2 input{width:22px;height:22px}input[type=search]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px;font:16px system-ui}
+
+:root{--bg:#e6e6e3;--fg:#111;--mut:#6b6b68;--card:#f5f5f3;--line:#d3d3cf;--acc:#111;--ok:#111;--okfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#f1f1ef;--mut:#9b9b97;--card:#1c1c1b;--line:#2d2d2b;--acc:#f1f1ef;--ok:#f1f1ef;--okfg:#111}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#f1f1ef;--mut:#9b9b97;--card:#1c1c1b;--line:#2d2d2b;--acc:#f1f1ef;--ok:#f1f1ef;--okfg:#111}
+body{background:var(--bg) linear-gradient(135deg,rgba(255,255,255,.3),transparent 45%,rgba(0,0,0,.05))}
+main{animation:none}h1,h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.02em}h1{font-weight:800}
+.card,.stat,details{border-radius:22px;box-shadow:0 6px 22px rgba(0,0,0,.07);border-color:transparent}
+.hero,.dark{background:#141414;color:#fff;border:0}.hero .mut,.dark .mut{color:#bdbdb9}.dark .prog{background:#3a3a38}.dark .prog i{background:#fff}.dark h2{color:#fff}
+.prog i{background:var(--acc)}.btn.p,.btn.on,.chip.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.cal .done{background:var(--ok);color:var(--okfg);border-color:var(--ok)}.cal .part{background:var(--line)}
+label.ck.on{background:var(--line);border-color:var(--acc)}input[type=checkbox],input[type=range]{accent-color:var(--acc)}
+.stat b{color:var(--fg)}.btn:active,.tile:active,.mn:active,.tap:active{transform:scale(.96)}
+#nav{border-radius:26px 26px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.1);border:0;justify-content:space-around}#nav button.on{background:var(--acc);color:var(--bg);transform:translateY(-3px)}#nav button{transition:.25s;font-size:11px}#nav button b{font-size:19px;filter:none}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{border:0;text-align:left;background:var(--card);color:var(--fg);border-radius:20px;padding:14px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.07);transition:.25s;animation:up .5s both}
+.tile:hover{transform:translateY(-3px)}.tile b{display:block;font-size:22px;filter:grayscale(1)}.tile span{display:block;font-weight:700}.tile small{color:var(--mut)}
+.back{border:0;background:none;color:var(--fg);font:600 15px system-ui;cursor:pointer;padding:0 0 10px}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.slide{animation:sl .38s cubic-bezier(.2,.9,.3,1.2)}.fade{animation:up .4s both}
+@keyframes sl{from{opacity:0;transform:translateX(36px)}}@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.mapw{position:relative;aspect-ratio:1/1.05;max-width:520px;margin:12px auto}.mapw svg{position:absolute;inset:0;width:100%;height:100%}
+.mapw line{stroke:var(--mut);stroke-width:1.2;stroke-dasharray:4 4;animation:dash 3s linear infinite;vector-effect:non-scaling-stroke}@keyframes dash{to{stroke-dashoffset:-32}}
+.mn{position:absolute;transform:translate(-50%,-50%);border:0;background:var(--card);color:var(--fg);border-radius:16px;padding:8px 10px;font:600 11px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer;animation:fl 5s ease-in-out infinite;text-align:center;transition:.2s}
+.mn small{display:block;font-weight:400;opacity:.7}.mn.hot{background:var(--acc);color:var(--bg)}.mn.c{background:#141414;color:#fff;font-size:20px;padding:16px 20px;animation:pu 2.4s infinite}
+@keyframes fl{50%{margin-top:-6px}}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(120,120,120,.5)}100%{box-shadow:0 0 0 18px transparent}}
+#splash{position:fixed;inset:0;background:#0d0d0d;color:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,transform .6s}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}#splash svg{width:84px;animation:lg 1s cubic-bezier(.2,.9,.3,1.3) both}#splash h2{margin:18px 0 4px;font-size:30px;animation:up .8s .4s both;color:#fff}#splash p{margin:0;color:#aaa;animation:up .8s .7s both}
+#splash i{display:block;width:140px;height:3px;background:#333;margin-top:34px;border-radius:3px;overflow:hidden}#splash i:after{content:"";display:block;height:100%;background:#fff;animation:ld 1.6s ease-in-out both}
+@keyframes lg{from{opacity:0;transform:scale(.4) rotate(-12deg)}}@keyframes ld{from{width:0}to{width:100%}}
+
+:root{--bg:#f2efe8;--fg:#111;--mut:#6b6b66;--card:#fbfaf6;--line:#dcd8cd;--acc:#ff4d00;--ok:#ff4d00;--okfg:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#f2efe8;--mut:#9d9d98;--card:#1c1c1b;--line:#2c2c2a}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#f2efe8;--mut:#9d9d98;--card:#1c1c1b;--line:#2c2c2a}
+body{background:var(--bg)}
+h1,h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:-.02em;font-weight:800}h1{font-size:clamp(28px,6vw,40px)}h2{font-size:18px}
+.ic{width:22px;height:22px;display:block}
+.card,.stat,details,.tile{border:0;border-radius:22px;box-shadow:0 6px 22px rgba(0,0,0,.07);background:var(--card);color:var(--fg)}
+.tag{border:0;border-radius:99px;background:var(--line);color:var(--mut);font:600 11px system-ui}
+.btn,.chip{border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--fg);box-shadow:none;font:600 14px system-ui;text-transform:none;letter-spacing:0;padding:8px 16px;transition:.2s}
+.btn:hover,.chip:hover{transform:translateY(-2px)}.btn:active,.tile:active,.mn:active,.tap:active{transform:scale(.97)}
+.btn.p,.btn.on,.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.prog{height:8px;background:var(--line);border:0;border-radius:9px}.prog i{background:var(--acc);border-radius:9px}
+input:not([type=checkbox]):not([type=range]),textarea,select{border:1px solid var(--line)!important;border-radius:12px!important;background:var(--bg)!important;color:var(--fg)}
+input[type=range],input[type=checkbox]{accent-color:var(--acc)}
+label.ck{border:2px solid var(--line);border-radius:14px}label.ck.on{background:var(--card);border-color:var(--acc)}
+.hero,.dark{background:var(--fg);color:var(--bg)}.hero .mut,.dark .mut{color:inherit;opacity:.75}.hero h2,.dark h2{color:var(--bg)}.hero .tag,.dark .tag{background:var(--acc)!important;color:#111!important}.dark .prog{background:rgba(128,128,128,.4)}
+.tile{text-align:left;transition:.25s}.tile b{display:block;margin-bottom:8px}.tile small{color:var(--mut)}.tile:hover{transform:translateY(-3px)}
+.stat b{color:var(--fg)}
+#nav{border-radius:26px 26px 0 0;border:0;box-shadow:0 -8px 24px rgba(0,0,0,.1);background:var(--card);gap:2px}#nav button{border:0;border-radius:16px;font:600 11px system-ui;text-transform:none;color:var(--mut);padding:8px 2px;transition:.25s}#nav button b{display:flex;justify-content:center;margin-bottom:3px}#nav button.on{background:var(--fg);color:var(--bg);transform:translateY(-3px)}
+.cal button{border:1px solid var(--line);border-radius:10px;font-weight:700}.cal .done{background:var(--acc);color:#111;border-color:var(--acc)}.cal .part{background:var(--line)}.cal .now{outline:2px solid var(--fg)}.cal .sel{box-shadow:0 0 0 3px var(--acc)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 14px}
+.wd{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:8px 0;text-align:center;font:800 17px system-ui;cursor:pointer;transition:.2s;animation:up .5s both}
+.wd small{display:block;font:600 10px system-ui;opacity:.7}.wd.done{background:var(--acc);color:#111;border-color:var(--acc)}.wd.now{background:var(--fg);color:var(--bg)}.wd.out{opacity:.4}.wd:hover{transform:translateY(-2px)}
+.mq{overflow:hidden;border-radius:99px;background:var(--fg);color:var(--acc);white-space:nowrap;font:700 12px system-ui;letter-spacing:.1em;margin:10px 0 14px}.mq span{display:inline-block;padding:7px 0 7px 100%;animation:mq 16s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+.mn{border:0;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:var(--card);color:var(--fg)}.mn.hot{background:var(--acc);color:#111}.mn.c{background:var(--fg);color:var(--bg)}.mapw line{stroke:var(--mut);stroke-width:1.2}
+.back{font:600 15px system-ui;text-transform:none}
+#splash{background:#0d0d0d;color:#f2efe8}#splash svg path{fill:var(--acc)}#splash h2{color:#f2efe8;font-size:30px}#splash p{color:#aaa}#splash i{background:#333;border:0;height:3px}#splash i:after{background:var(--acc)}
+.star{color:var(--acc);letter-spacing:2px}details details{box-shadow:none}
+</style>
+</head>
+<body>
+<div id="splash"><svg viewBox="0 0 100 100"><path fill="#fff" d="M8 6h52a26 26 0 0 1 0 52H34v36H8zM44 58l46 36H56z"/></svg><h2>Researsher 3.0</h2><p>Explore. Organize. Build.</p><i></i></div>
+<main id="m"></main>
+<div id="nav"></div>
+<script>
+const AR=["Cognitif","Recherche","Gestion","Outils","Impact","Collaboration","Soi"];
+const ARD=["Pensée abstraite, critique, analytique, stratégique, systémique, résolution de problèmes, créativité","Concevoir, mener et analyser une recherche","Planifier, gouverner, respecter l’éthique et l’intégrité","Maîtriser références, données, logiciels et visualisation","Valoriser, communiquer, avoir un effet réel","Coopérer, faciliter, négocier entre disciplines","Organisation de soi, énergie, apprentissage continu"];
+const PH=[["Penser","Philosophie, logique, systèmes",0,`Cartographier un argument|Toulmin (1958)|Schéma affirmation, preuves, garantie et réfutation d’un article clé
+Aligner ontologie, épistémologie et méthode|Guba et Lincoln|Une page qui justifie ta posture
+Penser en systèmes|Meadows (2008)|Diagramme de boucles d’un atelier Enda avec 3 leviers
+Repérer ses biais cognitifs|Kahneman et Tversky|Liste de 5 biais à surveiller sur ton terrain
+Raisonner par abduction|Peirce|3 explications rivales d’une observation et le test de chacune
+Mener une expérience de pensée|Philosophie des sciences|Scénario « et si l’atelier n’avait pas eu lieu ? »`],
+["Lire et cartographier","Sciences de l’information",1,`Faire une revue systématique|PRISMA (Page et al., 2021)|Protocole : équation, critères, diagramme de flux
+Chaîner les citations|Wohlin (2014)|Carte de 15 références qui se citent
+Lire en trois passes|Keshav (2007)|Verdict sur 5 articles en 1 heure
+Évaluer la qualité d’une étude|COREQ|Grille remplie pour un article qualitatif
+Lire hors de sa discipline|Repko et Szostak|Article de sociologie, psychologie cognitive ou gestion résumé avec un vocabulaire traduit
+Automatiser sa veille|Zotero et alertes|5 alertes actives et un dossier de tri`],
+["Problématiser","Épistémologie et théorie",1,`Poser une question de recherche|Booth et al. (2008)|3 versions de ta question et le critère de choix
+Distinguer posture, hypothèse, concept|Ton terrain Enda|Tableau des trois, sans mélange
+Définir un concept en profondeur|Sartori|Fiche : définition, extension, contre-exemples (agentivité)
+Comparer des théories|Emirbayer et Mische ; Bandura|Tableau de comparaison sur 5 critères
+Construire un cadre intégré|Repko et Szostak (2020)|Schéma des apports de 3 disciplines et du terrain commun
+Falsifier son hypothèse|Popper|3 observations qui l’invalideraient`],
+["Observer","Anthropologie",1,`Écrire une description dense|Geertz (1973)|Une scène décrite sur 1 page
+Tenir des notes de terrain en couches|Emerson, Fretz et Shaw|Notes brutes, réflexives et méthodologiques séparées
+Cartographier un lieu et ses objets|Latour (2005)|Plan avec objets et usages
+Suivre quelqu’un (shadowing)|Czarniawska (2007)|Journal d’une journée suivie
+Faire de l’observation participante|Beaud et Weber|Reconstitution d’un atelier et de ta place dedans
+Rendre le familier étrange|Becker (1998)|10 évidences du terrain remises en question`],
+["Interroger","Psychologie cognitive et sociologie",1,`Concevoir un guide d’entretien|Kvale|Guide à 4 thèmes avec relances
+Mener un entretien d’explicitation|Vermersch (1994)|Entretien centré sur un moment précis d’action
+Utiliser la pensée à voix haute|Ericsson et Simon (1984)|Session d’un participant qui utilise un outil
+Préparer les relances|Ton terrain Enda|Guide pour J+15, 2 mois et 6 mois
+Tester un questionnaire|Dillman|10 questions testées sur 3 personnes
+Retranscrire et annoter|Olivier de Sardan (2008)|Un extrait transcrit et annoté`],
+["Analyser","Qualitatif, mixte, statistique",1,`Réaliser une analyse thématique|Braun et Clarke (2006)|Carte de thèmes pour un extrait
+Pratiquer la théorisation ancrée|Glaser et Strauss ; Charmaz|Codage ouvert puis axial de 20 segments
+Chercher le cas négatif|Becker|Un cas qui contredit ton idée et ce qu’il change
+Concevoir des méthodes mixtes|Creswell et Plano Clark|Plan croisant données qualitatives et chiffrées
+Lire des statistiques descriptives|Statistique|Tableau et graphique honnêtes d’un petit jeu de données
+Trianguler|Denzin|Une affirmation soutenue par trois sources`],
+["Outils et données","Gestion de l’information",3,`Gérer ses références|Zotero|Bibliothèque taguée et exportée
+Tenir une boîte à fiches|Luhmann|15 notes atomiques reliées
+Coder dans un logiciel|Taguette ou NVivo|Un extrait codé dans l’outil
+Versionner ses documents|Git ou sauvegardes datées|Historique clair du mémoire
+Écrire un plan de gestion des données|Principes FAIR|Plan d’une page : stockage, noms, accès
+Visualiser|Tufte|Un schéma qui remplace 300 mots`],
+["Gouverner la recherche","Éthique et gestion de projet",2,`Appliquer l’éthique de terrain|Rapport Belmont|Formulaire de consentement final
+Anonymiser|Pseudonymes et protection des données|Table de correspondance sécurisée
+Pratiquer la réflexivité|Bourdieu (2001)|Texte d’1 page « d’où je parle »
+Planifier à rebours|Diagramme de Gantt|Calendrier du mémoire en partant de la date finale
+Préparer un point avec son encadrant|Pratique doctorale|Ordre du jour d’un point d’étape
+Vérifier l’intégrité scientifique|Charte européenne du chercheur|Check-list de rigueur du dossier`],
+["Co-concevoir","Design participatif et travail d’équipe",5,`Cartographier le pouvoir|Freeman (1984)|Carte influence et intérêt des acteurs
+Situer la participation|Arnstein (1969)|Diagnostic d’un atelier sur 8 échelons
+Faciliter un atelier|Sanders et Stappers (2008)|Déroulé minuté avec règles de parole
+Analyser un objet-frontière|Star et Griesemer (1989)|Un objet qui circule entre deux groupes, analysé
+Construire un terrain commun|Repko et Szostak (2020)|Glossaire de 10 termes traduits entre disciplines
+Gérer un désaccord de méthode|Négociation raisonnée|Script pour un désaccord entre deux disciplines`],
+["Prototyper","Recherche par le design",4,`Concevoir des sondes culturelles|Gaver et al. (1999)|Kit de 5 objets
+Concevoir un outil génératif|Sanders (2008)|Matériel à manipuler pour exprimer un besoin
+Faire un prototype papier|Snyder (2003)|Prototype testé par une personne
+Dessiner un storyboard|Buxton (2007)|6 cadres du parcours du chercheur
+Écrire une fiction de design|Dunne et Raby (2013)|Objet d’un atelier sans asymétries, présenté
+Formuler une contribution|Zimmerman et al. (2007)|Argument de ta contribution théorique`],
+["Communiquer","Rhétorique et science ouverte",4,`Écrire un résumé de 150 mots|Rhétorique|Résumé de ton mémoire
+Faire un pitch de 2 minutes|Pratique orale|Pitch enregistré
+Concevoir une diapositive qui démontre|Tufte|Une diapositive à message unique
+Rédiger une proposition de communication|PULH 2027|Version finale avec titre, plan et références
+Répondre à une critique|Évaluation par les pairs|Réponse en trois temps à un commentaire dur
+Vulgariser|Science ouverte|Texte pour des participants d’Enda`],
+["Durer","Neurosciences, habitudes, pratique réflexive",6,`Planifier sa semaine|Covey (1989)|Grille important et urgent
+Tenir un travail profond|Newport (2016)|Bloc de 90 minutes protégé
+Construire une habitude de recherche|Clear (2018)|Habitude avec signal et récompense
+Soigner sommeil et récupération|Neurosciences|Routine de 7 jours
+Cultiver la mentalité de croissance|Dweck (2006)|3 pensées fixes réécrites
+Tenir une pratique réflexive|Schön (1983)|Journal sur une décision difficile
+Faire son bilan annuel|Tout le défi|Rapport de progression et plan de l’année suivante`]];
+const SK=[];PH.forEach((p,pi)=>p[3].split("\n").forEach(l=>{const a=l.split("|");SK.push({n:a[0],s:a[1],l:a[2],p:pi,a:p[2]})}));
+const STP=[["Étudier","Pendant 45 minutes, lis ou regarde la source d’origine et résume la technique en 10 lignes."],["Exécuter","Pendant 60 minutes, applique la technique sur du vrai matériau et réalise le livrable."],["Éprouver","Pendant 60 minutes, refais-la sur ton terrain d’Enda et note ce que ton terrain change."],["Critiquer","Pendant 30 minutes, liste trois limites et propose une alternative venue d’une autre discipline."],["Maîtriser","Pendant 45 minutes, refais sans notes, explique en 3 minutes à voix haute, puis évalue ton niveau."]];
+const LV=["Fondamental","Intermédiaire","Avancé","Expert"];
+const SKA=[["Lecture",["Lire 30 pages d’un texte clé","Faire une fiche de lecture (idée, méthode, limite)","Lire un article en trois passes","Mettre à jour la veille (alertes, Zotero)","Relier un auteur à mon cadre théorique","Lire un texte hors de ma discipline"]],
+["Écriture",["Écrire 500 mots sans me relire","Reformuler un concept avec mes mots","Rédiger un paragraphe argumenté","Réviser un passage (clarté, concision)","Tenir mon journal réflexif","Citer et référencer proprement"]],
+["Terrain",["Rédiger mes notes de terrain du jour","Observer 20 minutes sans interpréter","Préparer ou relire un guide d’entretien","Retranscrire ou coder un entretien","Pratiquer l’écoute active","Planifier les relances (J+15, 2 mois, 6 mois)"]],
+["Analyse",["Coder un extrait (analyse thématique)","Écrire un mémo analytique","Dessiner les relations entre concepts","Chercher un cas qui contredit mon idée","Croiser deux sources de données","Résumer mes résultats en trois phrases"]],
+["Théorie",["Reformuler ma question de recherche","Tester mon hypothèse contre un contre-argument","Définir un concept clé (conditions socio-matérielles, agentivité)","Cartographier l’état de l’art","Clarifier ma posture épistémologique"]],
+["Design",["Prototyper un outil en 30 minutes","Dessiner un storyboard","Cartographier acteurs et rapports de pouvoir","Tester un prototype avec une personne","Documenter une décision de design"]],
+["Éthique et rigueur",["Vérifier consentement et anonymisation","Nommer un biais possible","Sauvegarder mes données","Rendre ma démarche traçable"]],
+["Communication",["Expliquer ma recherche en deux minutes","Préparer une diapositive claire","Demander un retour à mon encadrant","Répéter un passage à voix haute","Écrire à un chercheur ou un praticien"]],
+["Énergie et organisation",["Choisir trois priorités du jour","Faire un bloc de concentration de 90 minutes","Méditer 15 minutes","Marcher ou dormir suffisamment","Faire la revue du soir"]]];
+const T=[
+["Sondes culturelles","Gaver, Dunne et Pacenti (1999)","recueillir le vécu à distance","Concevoir 5 objets ou cartes à remplir|Les remettre aux participants|Analyser leurs retours et rouvrir la discussion","relais de contribution entre deux ateliers"],
+["Outils génératifs","Elizabeth Sanders","faire exprimer l’implicite par la fabrication","Préparer des éléments à assembler|Faire construire puis expliquer|Noter ce qui se dit en faisant","Participation Canvas et Cards"],
+["Enquête contextuelle","Beyer et Holtzblatt (1998)","observer sur le lieu réel","Observer la personne au travail|Poser des questions en cours d’action|Interpréter ensemble","observation participante en atelier"],
+["Shadowing","Czarniawska (2007)","suivre un acteur dans ses déplacements","Choisir qui suivre|Noter lieux, objets, interactions|Débriefer en fin de journée","parcours d’un participant avant et après"],
+["Cartographie des parties prenantes","Freeman (1984)","voir qui compte, qui décide","Lister les acteurs|Placer influence et intérêt|Repérer les absents","Power Dynamics Map"],
+["Plan de service et parcours","Lynn Shostack (1984)","visualiser les étapes visibles et invisibles","Découper le parcours|Ajouter coulisses et points de friction|Marquer les moments clés","sélection, atelier, suite"],
+["Personas","Alan Cooper (1999)","synthétiser des profils de façon concrète","Regrouper les données|Nommer 2 ou 3 profils|Décrire besoins et contraintes","profils de participants, sans les caricaturer"],
+["Storyboard","Bill Buxton (2007)","raconter une situation en images","Choisir 6 cadres|Dessiner à main levée|Faire réagir quelqu’un","6 cadres chercheur, 4 cadres participant"],
+["Tri de cartes et diagramme d’affinités","Jiro Kawakita (années 1960)","faire émerger des thèmes","Écrire une idée par carte|Regrouper en silence|Nommer les groupes","regrouper les verbatims"],
+["Comment pourrions-nous…","popularisé par IDEO","transformer un constat en question de design","Reprendre un problème|Reformuler en question ouverte|Générer 10 pistes","traduire un constat de terrain en piste"],
+["Prototypage papier","Carolyn Snyder (2003), Ehn (projet Utopia)","tester une idée avant de la construire","Dessiner l’outil sur papier|Faire jouer un scénario|Corriger et recommencer","prototypes P1 à P4"],
+["Fiction de design","Dunne et Raby (2013)","imaginer des futurs possibles pour débattre","Imaginer un objet d’un futur proche|Le montrer à des gens|Noter les réactions","imaginer un atelier sans asymétries"],
+["Objets-frontière","Star et Griesemer (1989)","faire circuler un sens entre groupes différents","Identifier un objet partagé|Observer ses usages|Voir ce qu’il laisse de côté","cartes et supports qui circulent"],
+["Analyse thématique","Braun et Clarke (2006)","dégager des thèmes en six phases","Se familiariser|Coder|Chercher, relire, nommer, rédiger","coder carnets et entretiens"],
+["Carnet réflexif","Donald Schön (1983)","penser sa propre pratique","Noter ce qui s’est passé|Noter ce que j’ai ressenti et décidé|Formuler ce que je ferais autrement","rendre visible ma posture de designer"],
+["Échelle de participation","Sherry Arnstein (1969)","situer le degré réel de pouvoir donné","Décrire qui décide quoi|Placer sur l’échelle|Comparer discours et pratiques","passage de la participation à l’agentivité"]];
+const BIB=[
+["Design participatif","Schuler et Namioka (1993). Participatory Design"],["Design participatif","Ehn (1988). Work-Oriented Design of Computer Artifacts"],["Design participatif","Simonsen et Robertson (2013). Routledge International Handbook of Participatory Design"],["Design participatif","Bjögvinsson, Ehn et Hillgren (2012). Design Things and Design Thinking"],["Design participatif","Sanders et Stappers (2008). Co-creation and the new landscapes of design"],["Design participatif","Arnstein (1969). A Ladder of Citizen Participation"],["Design participatif","Costanza-Chock (2020). Design Justice"],["Design participatif","DiSalvo (2012). Adversarial Design"],
+["Théorie du design","Simon (1969). The Sciences of the Artificial"],["Théorie du design","Schön (1983). The Reflective Practitioner"],["Théorie du design","Cross (2006). Designerly Ways of Knowing"],["Théorie du design","Rittel et Webber (1973). Dilemmas in a General Theory of Planning"],["Théorie du design","Norman (1988). The Design of Everyday Things"],["Théorie du design","Manzini (2015). Design, When Everybody Designs"],["Théorie du design","Escobar (2018). Designs for the Pluriverse"],["Recherche par le design","Frayling (1993). Research in and through art and design"],["Recherche par le design","Zimmerman, Forlizzi et Evenson (2007). Research through design as a method for HCI"],["Recherche par le design","Gaver et al. (1999). Cultural Probes"],["Recherche par le design","Dunne et Raby (2013). Speculative Everything"],["Recherche par le design","Beyer et Holtzblatt (1998). Contextual Design"],
+["Agentivité","Bandura (2001). Social Cognitive Theory: An Agentic Perspective"],["Agentivité","Emirbayer et Mische (1998). What Is Agency?"],["Agentivité","Giddens (1984). The Constitution of Society"],["Agentivité","Ahearn (2001). Language and Agency"],
+["Socio-matérialité","Orlikowski (2007). Sociomaterial Practices"],["Socio-matérialité","Latour (2005). Reassembling the Social"],["Socio-matérialité","Barad (2007). Meeting the Universe Halfway"],["Socio-matérialité","Star et Griesemer (1989). Institutional Ecology, Translations and Boundary Objects"],["Socio-matérialité","Gibson (1979). The Ecological Approach to Visual Perception"],["Socio-matérialité","Suchman (1987). Plans and Situated Actions"],
+["Sociologie","Bourdieu (1980). Le sens pratique"],["Sociologie","Goffman (1959). The Presentation of Self in Everyday Life"],["Sociologie","Berger et Luckmann (1966). The Social Construction of Reality"],["Sociologie","Geertz (1973). The Interpretation of Cultures"],["Sociologie","Becker (1998). Tricks of the Trade"],
+["Méthodes","Hammersley et Atkinson (2007). Ethnography: Principles in Practice"],["Méthodes","Emerson, Fretz et Shaw (1995). Writing Ethnographic Fieldnotes"],["Méthodes","Beaud et Weber (1997). Guide de l’enquête de terrain"],["Méthodes","Olivier de Sardan (2008). La rigueur du qualitatif"],["Méthodes","Glaser et Strauss (1967). The Discovery of Grounded Theory"],["Méthodes","Yin (2018). Case Study Research and Applications"],["Méthodes","Braun et Clarke (2006). Using thematic analysis in psychology"],["Méthodes","Booth, Colomb et Williams (2008). The Craft of Research"],
+["Psychologie cognitive","Kahneman (2011). Thinking, Fast and Slow"],["Psychologie cognitive","Hutchins (1995). Cognition in the Wild"],["Psychologie cognitive","Clark et Chalmers (1998). The Extended Mind"],["Psychologie cognitive","Vygotsky (1978). Mind in Society"],["Psychologie cognitive","Lave et Wenger (1991). Situated Learning"],["Psychologie cognitive","Dweck (2006). Mindset"],["Psychologie cognitive","Varela, Thompson et Rosch (1991). The Embodied Mind"],
+["Neurosciences","Damasio (1994). Descartes’ Error"],["Neurosciences","Kandel et al. Principles of Neural Science"],["Neurosciences","Doty. Mind Magic"],["Neurosciences","Clear (2018). Atomic Habits"],["Neurosciences","Newport (2016). Deep Work"],
+["Entrepreneuriat","Sarasvathy (2001). Causation and Effectuation"],["Entrepreneuriat","Shane et Venkataraman (2000). The Promise of Entrepreneurship as a Field of Research"],["Entrepreneuriat","Bruyat et Julien (2001). Defining the field of research in entrepreneurship"],["Entrepreneuriat","Ries (2011). The Lean Startup"],["Entrepreneuriat","Osterwalder et Pigneur (2010). Business Model Generation"],["Entrepreneuriat","Covey (1989). The 7 Habits of Highly Effective People"],["Entrepreneuriat","Ferriss (2007). The 4-Hour Work Week"]];
+let flt="Tous",q="";
+function tools(){return `<h1>Pratiquer les outils</h1><p class="mut">Seize outils hérités des pionniers du design participatif et de la recherche. Coche « pratiqué » à chaque essai et note ce que tu as appris.</p>`+T.map((t,i)=>{const s=st.tl[i]||{n:0,t:""};return `<div class="card"><span class="tag">${t[1]}</span><h2 style="margin:6px 0 2px">${t[0]}</h2><p class="mut" style="margin:0">Pour ${t[2]}.</p><ol class="st">${t[3].split("|").map(x=>`<li>${x}</li>`).join("")}</ol><p class="mut" style="margin:0 0 8px"><b>Dans mon mémoire :</b> ${t[4]}</p><div class="row"><button class="btn p" data-pr="${i}">J’ai pratiqué</button><span class="mut">${s.n} fois</span></div><textarea data-tn="${i}" placeholder="Ce que j’ai appris, ce que je referais…">${esc(s.t)}</textarea></div>`}).join("")}
+function bib(){const doms=["Tous",...new Set(BIB.map(b=>b[0]))];const L=BIB.map((b,i)=>[...b,i]).filter(b=>(flt==="Tous"||b[0]===flt)&&b[1].toLowerCase().includes(q));const r=Object.keys(st.bib).length;
+ return `<h1>Bibliographie</h1><p class="mut">${BIB.length} références de base, ${r} lues. C’est une sélection de départ, pas la totalité du domaine : ajoute tes lectures dans les notes.</p><input type="search" id="bs" placeholder="Rechercher un auteur ou un titre" value="${esc(q)}"><div class="chips">${doms.map(d=>`<button class="chip ${d===flt?"on":""}" data-f="${d}">${d}</button>`).join("")}</div>`+L.map(b=>`<label class="ck card" style="padding:10px"><input type="checkbox" data-b="${b[2]}" ${st.bib[b[2]]?"checked":""}><span><span class="tag">${b[0]}</span><br>${b[1]}</span></label>`).join("")}
+function chk(){const e=E(day),c=e.c||[];let n=0;return `<h2>Rituels de recherche du jour</h2>`+SKA.map(g=>{const m=n,t=g[1].filter((l,i)=>c.includes(m+i)).length,h=`<details><summary>${g[0]}<span class="mut">${t}/${g[1].length}</span></summary>${g[1].map((l,i)=>`<label class="ck2"><input type="checkbox" data-s="${m+i}" ${c.includes(m+i)?"checked":""}><span>${l}</span></label>`).join("")}</details>`;n+=g[1].length;return h}).join("")}
+let st={start:null,d:{},lv:{},inv:[],tl:{},bib:{},qn:[],pr:[{id:1,n:"Agentivité dans les workshops",s:"Enda Inter-Arabe · mémoire de master",p:0}]},ls=null;try{ls=window.localStorage;st=Object.assign(st,JSON.parse(ls.getItem("c365m")||"{}"))}catch(e){}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const par=k=>new Date(k+"T12:00:00");
+if(!st.start)st.start=iso(new Date());
+const save=()=>{try{ls.setItem("c365m",JSON.stringify(st))}catch(e){}};
+const N=k=>Math.round((par(k)-par(st.start))/864e5);
+const E=k=>st.d[k]||(st.d[k]={ok:0,min:0,n:""});
+const info=k=>{const n=N(k);if(n<0||n>=365)return null;const i=Math.floor(n/5);return{n:n+1,i,k:n%5,s:SK[i]}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let day=iso(new Date()),cm=day.slice(0,7),view=0;
+function streak(){let c=0,d=par(iso(new Date()));if(!(st.d[iso(d)]||{}).ok)d.setDate(d.getDate()-1);while((st.d[iso(d)]||{}).ok){c++;d.setDate(d.getDate()-1)}return c}
+const doneN=()=>Object.keys(st.d).filter(k=>st.d[k].ok&&info(k)).length;
+function prac(){return AR.map((_,a)=>{const r=SK.map((s,i)=>s.a===a&&st.lv[i]?st.lv[i]:0).filter(x=>x);return r.length?r.reduce((x,y)=>x+y,0)/r.length:0})}
+function radar(sets){const c=150,R=105,pt=(i,l)=>{const a=(-90+i*360/7)*Math.PI/180;return[c+R*l/4*Math.cos(a),c+R*l/4*Math.sin(a)]};
+ let g="";[1,2,3,4].forEach(l=>g+=`<polygon points="${AR.map((_,i)=>pt(i,l).join(",")).join(" ")}" fill="none" stroke="var(--line)"/>`);
+ AR.forEach((x,i)=>{const[p,q]=pt(i,4.55);g+=`<line x1="${c}" y1="${c}" x2="${pt(i,4)[0]}" y2="${pt(i,4)[1]}" stroke="var(--line)"/><text x="${p}" y="${q+4}" text-anchor="middle">${x}</text>`});
+ sets.forEach(s=>{if(s.v)g+=`<polygon points="${s.v.map((l,i)=>pt(i,l).join(",")).join(" ")}" fill="${s.c}" fill-opacity="${s.f}" stroke="${s.c}" stroke-width="2" ${s.d?'stroke-dasharray="5 4"':""}/>`});
+ return `<svg class="rad" viewBox="0 0 300 300" role="img" aria-label="Rosace des sept domaines de compétences">${g}</svg>`}
+function today(){const i=info(day),e=E(day),t=par(day).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const hdr=`<div class="row"><button class="btn" data-sh="-1">←</button><button class="btn" data-sh="0">Aujourd’hui</button><button class="btn" data-sh="1">→</button></div>`;
+ const stats=`<div class="stats"><div class="stat"><b>${doneN()}</b><span class="mut">/365 jours</span></div><div class="stat"><b>${streak()}</b><span class="mut">jours de suite</span></div><div class="stat"><b>${Object.values(st.d).reduce((a,x)=>a+(+x.min||0),0)}</b><span class="mut">minutes</span></div></div>`;
+ if(!i)return `<h1>Mon défi</h1><p class="mut">${t}</p>${hdr}${stats}<div class="card">${N(day)<0?"Ce jour est avant le début du défi ("+st.start+").":"Ce jour est après les 365 jours."} Change la date de début dans Parcours.</div>`;
+ const s=i.s,lv=st.lv[i.i]||0;
+ return `<h1>Jour ${i.n} / 365</h1><p class="mut">${t}</p>${hdr}${stats}<div class="prog"><i style="width:${i.n/3.65}%"></i></div>
+ <div class="card hero"><span class="tag">Mission principale · +${i.k===4?150:100} XP</span> <span class="tag">${PH[s.p][0]} · ${PH[s.p][1]}</span> <span class="tag">${AR[s.a]}</span><h2>${s.n}</h2><p class="mut" style="margin:0">Source : ${s.s}</p><p class="mut" style="margin:4px 0 8px">Étape ${i.k+1}/5 : ${STP[i.k][0]}</p><p style="margin:0 0 8px;font-size:17px">${STP[i.k][1]}</p><p style="margin:0"><b>Livrable de la compétence :</b> ${s.l}.</p></div>
+ <label class="ck ${e.ok?"on":""}"><input type="checkbox" id="ok" ${e.ok?"checked":""}>Mission accomplie</label>
+ <h2>Mon niveau sur cette compétence ${i.k===4?"(à fixer aujourd’hui)":""}</h2><div class="row">${[1,2,3,4].map(l=>`<button class="btn ${lv===l?"on":""}" data-lv="${i.i}|${l}">${l} · ${LV[l-1]}</button>`).join("")}</div>
+ <h2>Temps passé (minutes)</h2><input type="number" id="mn" min="0" step="5" value="${e.min||""}" placeholder="ex. 60">
+ <h2>Ce que j’ai fait, appris, appliqué</h2><textarea id="nt" placeholder="Notes du jour…">${esc(e.n)}</textarea>${missions()}`}
+function cal(){const [y,m]=cm.split("-").map(Number),f=new Date(y,m-1,1),off=(f.getDay()+6)%7,dn=new Date(y,m,0).getDate(),td=iso(new Date());
+ let c=["L","M","M","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat(off);
+ for(let d=1;d<=dn;d++){const k=cm+"-"+String(d).padStart(2,"0"),e=st.d[k],cl=[info(k)?"":"out",e&&e.ok?"done":e&&(e.n||e.min)?"part":"",k===td?"now":"",k===day?"sel":""].join(" ");c+=`<button class="${cl}" data-d="${k}">${d}</button>`}
+ return `<h1>Calendrier</h1><div class="row"><button class="btn" data-cm="-1">←</button><b style="flex:1;text-align:center;text-transform:capitalize">${f.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</b><button class="btn" data-cm="1">→</button></div><div class="cal">${c}</div><p class="mut">${Object.keys(st.d).filter(k=>k.startsWith(cm)&&st.d[k].ok).length} mission(s) accomplie(s) ce mois-ci. Vert : fait. Vert clair : noté. Touche un jour pour l’ouvrir.</p>`}
+function rosace(){const p=prac(),last=st.inv.length?st.inv[st.inv.length-1].v:null,first=st.inv.length>1?st.inv[0].v:null,cur=last||AR.map(()=>0);
+ return `<h1>Inventaire en rosace</h1><p class="mut">Sept domaines du cadre européen ResearchComp, sur quatre niveaux : Fondamental, Intermédiaire, Avancé, Expert. Personne n’a besoin d’être expert partout.</p>
+ <div class="card">${radar([{v:first,c:"var(--mut)",f:0,d:1},{v:p,c:"#ff4d00",f:.25},{v:last,c:"var(--fg)",f:.2}])}<p class="mut" style="text-align:center;margin:8px 0 0"><span class="sw" style="background:var(--fg)"></span>Auto-évaluation <span class="sw" style="background:#ff4d00"></span>Pratique (niveaux fixés) <span class="sw" style="background:var(--mut)"></span>Première évaluation</p></div>
+ <h2>Évaluer mes capacités</h2><div class="card">${AR.map((a,i)=>`<p style="margin:0"><b>${a}</b> : <span id="v${i}">${cur[i]}</span> / 4</p><p class="mut" style="margin:0">${ARD[i]}</p><input type="range" min="0" max="4" step="1" value="${cur[i]}" data-rg="${i}"><div style="height:8px"></div>`).join("")}<button class="btn p" id="si">Enregistrer cet inventaire</button><p class="mut">${st.inv.length} inventaire(s) enregistré(s). Refais-le chaque mois pour voir la rosace grandir.</p></div>
+ <h2>Pratique par domaine</h2>${AR.map((a,i)=>{const t=SK.filter(s=>s.a===i).length;const r=SK.filter((s,k)=>s.a===i&&st.lv[k]).length;return `<p style="margin:0">${a} <span class="mut">· ${r}/${t} compétences évaluées · ${p[i].toFixed(1)}/4</span></p><div class="prog"><i style="width:${p[i]*25}%"></i></div>`}).join("")}`}
+function path(){return `<h1>Parcours</h1><div class="card"><p class="mut" style="margin:0 0 6px">Date de début</p><input type="date" id="sd" value="${st.start}"></div>`+PH.map((p,pi)=>{let id=SK.map((s,k)=>s.p===pi?k:-1).filter(k=>k>=0);const d=id.filter(k=>st.lv[k]).length;return `<details><summary>${pi+1}. ${p[0]}<span class="mut">${d}/${id.length}</span></summary><p class="mut" style="margin:0 0 6px">Regard disciplinaire : ${p[1]} · domaine ${AR[p[2]]}</p><div class="prog"><i style="width:${d/id.length*100}%"></i></div><ul>${id.map(k=>`<li><b>${SK[k].n}</b> <span class="mut">· ${SK[k].s}<br>Livrable : ${SK[k].l}${st.lv[k]?" · niveau "+st.lv[k]:""}</span></li>`).join("")}</ul></details>`}).join("")}
+function journal(){const ks=Object.keys(st.d).filter(k=>st.d[k].n).sort().reverse();
+ return `<h1>Journal</h1><div class="row"><button class="btn p" id="cp">Copier toutes mes notes</button></div>`+(ks.map(k=>{const i=info(k);return `<div class="card"><span class="tag">${k}${i?" · J"+i.n+" · "+i.s.n:""}</span><p style="white-space:pre-wrap;margin:6px 0 0">${esc(st.d[k].n)}</p></div>`}).join("")||`<div class="card mut">Aucune note pour l’instant.</div>`)}
+const FL=[];SKA.forEach((g,gi)=>g[1].forEach(l=>FL.push({t:l,g:gi,n:g[0]})));
+const DF=[2,2,3,3,3,3,2,2,1],MIN=[0,10,25,45],RK=[[0,"Initié"],[300,"Apprenti"],[1000,"Chercheur"],[2500,"Praticien"],[5000,"Spécialiste"],[9000,"Expert"],[15000,"Maître"]];
+function xp(){let x=0;Object.keys(st.d).forEach(k=>{const e=st.d[k],f=info(k),c=e.c||[];if(e.ok&&f)x+=f.k===4?150:100;c.forEach(i=>{if(FL[i])x+=DF[FL[i].g]*10});if(e.ok&&f&&c.length>=3)x+=50});return x}
+function rankCard(){const x=xp();let r=0;RK.forEach((a,i)=>{if(x>=a[0])r=i});const n=RK[r+1],p=n?(x-RK[r][0])/(n[0]-RK[r][0])*100:100;return `<div class="card"><div class="meta"><span>RANG ${r+1}/${RK.length}</span><span>${x} XP</span></div><h2 style="margin:0">${RK[r][1]}</h2><div class="prog"><i style="width:${p}%"></i></div><p class="mut" style="margin:0">${n?"Prochain rang : "+n[1]+" à "+n[0]+" XP":"Rang maximal atteint"}</p></div>`}
+function missions(){const e=E(day),c=e.c||[],p=e.p||{},L=FL.length,sd=Math.floor(par(day)/864e5),pk=[0,1,2].map(j=>(sd*7+j*Math.floor(L/3))%L),dn=pk.filter(i=>c.includes(i)).length;
+ return `<h2>Missions secondaires <span class="mut">${dn}/3 · bonus +50 XP avec la principale</span></h2>`+pk.map(i=>{const f=FL[i],d=DF[f.g],ok=c.includes(i);return `<div class="card" style="${ok?"border-left:6px solid var(--acc)":""}"><div class="meta"><span class="tag">${f.n}</span><span><span class="star">${"★".repeat(d)}${"☆".repeat(3-d)}</span> +${d*10} XP · ~${MIN[d]} min</span></div><h3 style="margin:4px 0">${f.t}</h3>${ok?`<p class="mut" style="margin:0">✓ Validée${p[i]?" — "+esc(p[i]):""}</p>`:`<p class="mut" style="margin:0 0 8px">Objectif : accomplir cette mission puis déposer une preuve en une phrase.</p><div class="row"><input id="pf${i}" placeholder="Preuve : ce que j’ai produit" style="flex:1;min-width:180px;padding:10px"><button class="btn p" data-mv="${i}">Valider</button></div>`}</div>`}).join("")+`<details><summary>Banque de missions<span class="mut">${c.length} validées</span></summary>${chk().replace("<h2>Rituels de recherche du jour</h2>","")}</details>`}
+function allNotes(){const a=[];Object.keys(st.d).forEach(k=>{if(st.d[k].n)a.push({k,t:"Note du jour",b:st.d[k].n,g:"Journal"});Object.keys(st.d[k].p||{}).forEach(i=>FL[i]&&a.push({k,t:FL[i].t,b:st.d[k].p[i],g:"Mission"}))});st.qn.forEach(x=>a.push({k:x.d,t:x.t,b:x.b,g:x.g,id:x.id}));Object.keys(st.tl).forEach(i=>{if(st.tl[i].t)a.push({k:"",t:T[i][0],b:st.tl[i].t,g:"Outil"})});return a.sort((x,y)=>y.k>x.k?1:-1)}
+const noteCard=n=>`<div class="card"><div class="meta"><span>${n.k}</span><span class="tag">${n.g}</span></div><h3 style="margin:0 0 4px">${esc(n.t)}</h3><p class="mut" style="margin:0;white-space:pre-wrap">${esc(n.b.length>180?n.b.slice(0,180)+"…":n.b)}</p>${n.id?`<button class="btn" style="margin-top:8px" data-dn="${n.id}">Supprimer</button>`:""}</div>`;
+let ex=0,wo=0;
+function weekBlock(){const t=new Date(),td=iso(t);
+ if(ex)return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Calendrier</h2><button class="btn p" data-ex="0">Réduire ▲</button></div>`+cal().replace(/<h1>.*?<\/h1>/,"");
+ const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7)+wo*7);let s="";
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),e=st.d[k],f=info(k);s+=`<button class="wd ${e&&e.ok?"done":""} ${k===td?"now":""} ${f?"":"out"}" style="animation-delay:${i*40}ms" data-d="${k}"><small>${"LMMJVSD"[i]}</small>${d.getDate()}<small>${e&&e.ok?"✓":f?"J"+f.n:"·"}</small></button>`}
+ return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Cette semaine</h2><div><button class="btn" data-wk="-1">←</button> <button class="btn" data-wk="1">→</button> <button class="btn p" data-ex="1">Étendre ▼</button></div></div><div class="wk">${s}</div>`}
+function home(){const i=info(iso(new Date())),h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",A=allNotes();
+ const tl=[["projects",ic("projects"),"Projects",st.pr.length+" actif(s)"],["notes",ic("notes"),"Notes",A.length+" note(s)"],["library",ic("library"),"Library",Object.keys(st.bib).length+"/"+BIB.length+" lus"],["map",ic("map"),"Map","Explorer"],["mission",ic("mission"),"Mission 365",i?"Jour "+i.n:"à lancer"],["tools",ic("tools"),"Outils",T.length+" outils"],["rosace",ic("rosace"),"Rosace","7 domaines"],["calendar",ic("calendar"),"Calendrier",doneN()+"/365"],["path",ic("path"),"Parcours","73 compétences"]];
+ return `<p class="mut" style="margin:0">${g},</p><h1>Researcher.</h1><button class="card dark tap" data-v="mission" style="text-align:left;width:100%;border:0;cursor:pointer;display:block"><span class="tag" style="background:#333;color:#ddd">Continue your research</span><h2 style="margin:8px 0 2px">${i?i.s.n:"Mon défi 365"}</h2><p class="mut" style="margin:0 0 6px">${i?"Jour "+i.n+" · "+PH[i.s.p][0]+" · "+STP[i.k][0]:"Règle la date de début dans Profile"}</p><div class="prog"><i style="width:${i?i.n/3.65:0}%"></i></div></button>${rankCard()}<div class="mq"><span>EXPLORE · ORGANIZE · BUILD · EXPLORE · ORGANIZE · BUILD ·</span></div>${weekBlock()}<h2>Your space</h2><div class="grid">${tl.map((x,k)=>`<button class="tile" style="animation-delay:${k*50}ms" data-v="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span><small>${x[3]}</small></button>`).join("")}</div><h2>Recent activity</h2>${A.slice(0,2).map(noteCard).join("")||'<div class="card mut">Aucune activité pour l’instant.</div>'}`}
+function projects(){return `<h1>Projects</h1>`+st.pr.map(p=>`<div class="card"><div class="meta"><span>${esc(p.s)}</span><button class="btn" data-dp="${p.id}">✕</button></div><h3 style="margin:0">${esc(p.n)}</h3><div class="row"><input type="range" min="0" max="100" value="${p.p}" data-pp="${p.id}" style="flex:1"><b id="pv${p.id}">${p.p}%</b></div></div>`).join("")+`<div class="card"><h3 style="margin:0 0 8px">New Project</h3><input id="pn" placeholder="Titre" style="width:100%;margin-bottom:8px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px system-ui"><input id="ps" placeholder="Type ou terrain" style="width:100%;margin-bottom:8px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px system-ui"><button class="btn p" id="addp">+ New Project</button></div>`}
+function kmap(){const D=[...new Set(BIB.map(b=>b[0]))];let ln="",nd="";D.forEach((d,i)=>{const a=(-90+i*360/D.length)*Math.PI/180,x=50+37*Math.cos(a),y=50+39*Math.sin(a),tot=BIB.filter(b=>b[0]===d).length,rd=BIB.filter((b,k)=>b[0]===d&&st.bib[k]).length;ln+=`<line x1="50" y1="50" x2="${x}" y2="${y}"/>`;nd+=`<button class="mn ${rd/tot>.5?"hot":""}" style="left:${x}%;top:${y}%;animation-delay:${i*.4}s" data-dom="${d}">${d}<small>${rd}/${tot} lus</small></button>`});
+ return `<h1>Knowledge Map</h1><p class="mut">Touche un domaine pour ouvrir ses références. Plus un nœud est sombre, plus tu as lu.</p><div class="mapw"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ln}</svg>${nd}<button class="mn c" style="left:50%;top:50%" data-v="rosace">R</button></div>`}
+function notes2(){return `<h1>Notes</h1><div class="card"><input id="nn" placeholder="Titre" style="width:100%;margin-bottom:8px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px system-ui"><textarea id="nb" placeholder="Idée, citation, application du jour…"></textarea><div class="row"><select id="ng" style="padding:10px;border-radius:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line)"><option>Idée</option><option>Lecture</option><option>Terrain</option><option>Question</option></select><button class="btn p" id="addn">+ Ajouter</button><button class="btn" id="cp">Copier tout</button></div></div>`+(allNotes().map(noteCard).join("")||'<div class="card mut">Aucune note.</div>')}
+function profile(){const p=prac(),l=st.inv.length?st.inv[st.inv.length-1].v:null;return `<h1>Profile</h1>${rankCard()}<div class="stats"><div class="stat"><b>${doneN()}</b><span class="mut">jours</span></div><div class="stat"><b>${streak()}</b><span class="mut">série</span></div><div class="stat"><b>${Object.keys(st.bib).length}</b><span class="mut">lus</span></div></div><div class="card">${radar([{v:p,c:"#ff4d00",f:.2},{v:l,c:"var(--mut)",f:.15}])}<div class="row"><button class="btn p" data-v="rosace">Faire mon inventaire</button><button class="btn" data-v="path">Parcours</button></div></div><div class="card"><p class="mut" style="margin:0 0 6px">Date de début du défi</p><input type="date" id="sd" value="${st.start}"></div>`}
+const IC={"home": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "library": "<path d=\"M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z\"/><path d=\"M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z\"/>", "map": "<circle cx=\"12\" cy=\"12\" r=\"2.5\"/><circle cx=\"5\" cy=\"5\" r=\"2\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><path d=\"M7 6.5l3.5 3.5M17 6.5L13.5 10M12 14.5V18\"/>", "notes": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "projects": "<path d=\"M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/>", "mission": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12l3 3 5-6\"/>", "tools": "<path d=\"M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z\"/>", "rosace": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "path": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>"};const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">${IC[n]}</svg>`;
+const TABS=[["home",ic("home"),"Home"],["library",ic("library"),"Library"],["map",ic("map"),"Map"],["notes",ic("notes"),"Notes"],["profile",ic("profile"),"Profile"]],TN=TABS.map(t=>t[0]);
+const RT={home,mission:today,calendar:cal,rosace,path,tools,library:bib,map:kmap,notes:notes2,profile,projects};
+const M=document.getElementById("m"),NV=document.getElementById("nav");
+NV.innerHTML=TABS.map(t=>`<button data-v="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("");
+let route="home",stk=[],last="";
+function go(r){if(TN.includes(r))stk=[];else stk.push(route);route=r;render();scrollTo(0,0)}
+function back(){route=stk.pop()||"home";render()}
+function render(keep){const y=scrollY,root=TN.includes(route)?route:(stk.find(x=>TN.includes(x))||"home");M.innerHTML=(TN.includes(route)?"":'<button class="back" data-back>← Retour</button>')+RT[route]();
+ NV.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",TN[i]===root));
+ if(!keep&&route!==last){M.className="";void M.offsetWidth;M.className=TN.includes(route)?"fade":"slide"}last=route;if(keep)scrollTo(0,y)}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.back!==undefined){back()}
+ else if(t.dataset.v){go(t.dataset.v)}
+ else if(t.dataset.mv!==undefined){const i=+t.dataset.mv,f=document.getElementById("pf"+i);if(!f||f.value.trim().length<3){if(f){f.placeholder="Écris d’abord ta preuve";f.focus()}return}const e2=E(day);e2.c=e2.c||[];e2.p=e2.p||{};if(!e2.c.includes(i))e2.c.push(i);e2.p[i]=f.value.trim();save();render(1)}
+ else if(t.dataset.ex!==undefined){ex=+t.dataset.ex;render(1)}
+ else if(t.dataset.wk!==undefined){wo+=+t.dataset.wk;render(1)}
+ else if(t.dataset.dom){flt=t.dataset.dom;go("library")}
+ else if(t.id==="addp"){const n=document.getElementById("pn").value.trim();if(n){st.pr.push({id:Date.now(),n,s:document.getElementById("ps").value.trim(),p:0});save();render()}}
+ else if(t.id==="addn"){const b=document.getElementById("nb").value.trim(),n=document.getElementById("nn").value.trim();if(n||b){st.qn.push({id:Date.now(),d:iso(new Date()),t:n||"Note",b,g:document.getElementById("ng").value});save();render()}}
+ else if(t.dataset.dn){st.qn=st.qn.filter(x=>String(x.id)!==t.dataset.dn);save();render()}
+ else if(t.dataset.dp){st.pr=st.pr.filter(x=>String(x.id)!==t.dataset.dp);save();render()}
+ else if(t.dataset.f){flt=t.dataset.f;render()}
+ else if(t.dataset.pr){const s=st.tl[t.dataset.pr]||(st.tl[t.dataset.pr]={n:0,t:""});s.n++;save();render(1)}
+ else if(t.dataset.sh!==undefined){if(t.dataset.sh==="0")day=iso(new Date());else{const d=par(day);d.setDate(d.getDate()+ +t.dataset.sh);day=iso(d)}render()}
+ else if(t.dataset.d){day=t.dataset.d;go("mission")}
+ else if(t.dataset.cm){const [y,m]=cm.split("-").map(Number);cm=iso(new Date(y,m-1+ +t.dataset.cm,1)).slice(0,7);render()}
+ else if(t.dataset.lv){const [i,l]=t.dataset.lv.split("|");st.lv[i]=+l;save();render(1)}
+ else if(t.id==="si"){st.inv.push({d:iso(new Date()),v:AR.map((_,i)=>+document.querySelector(`[data-rg="${i}"]`).value)});save();render(1)}
+ else if(t.id==="cp"){let o="";Object.keys(st.d).sort().forEach(k=>{if(st.d[k].n){const i=info(k);o+=k+(i?" — J"+i.n+" "+i.s.n:"")+"\n"+st.d[k].n+"\n\n"}});try{navigator.clipboard.writeText(o);t.textContent="Copié ✓"}catch(x){t.textContent="Copie impossible"}}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.s!==undefined){const c=(E(day).c=E(day).c||[]),i=+t.dataset.s,x=c.indexOf(i);x<0?c.push(i):c.splice(x,1);save();render(1)}
+ else if(t.dataset.b!==undefined){t.checked?st.bib[t.dataset.b]=1:delete st.bib[t.dataset.b];save();render(1)}
+ else if(t.id==="ok"){E(day).ok=t.checked?1:0;save();render(1)}
+ else if(t.id==="sd"&&t.value){st.start=t.value;save();render()}});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.pp!==undefined){const p=st.pr.find(x=>String(x.id)===t.dataset.pp);p.p=+t.value;document.getElementById("pv"+t.dataset.pp).textContent=t.value+"%";save()}
+ else if(t.dataset.tn!==undefined){(st.tl[t.dataset.tn]||(st.tl[t.dataset.tn]={n:0,t:""})).t=t.value;save()}
+ else if(t.id==="bs"){q=t.value.toLowerCase();const p=t.selectionStart;render();const b=document.getElementById("bs");b.focus();b.setSelectionRange(p,p)}
+ else if(t.id==="nt"){E(day).n=t.value;save()}
+ else if(t.id==="mn"){E(day).min=+t.value||0;save()}
+ else if(t.dataset.rg!==undefined){document.getElementById("v"+t.dataset.rg).textContent=t.value}});
+render();
+setTimeout(()=>document.getElementById("splash").classList.add("out"),1800);setTimeout(()=>document.getElementById("splash").remove(),2600);
+</script>
+</body>
+</html>
